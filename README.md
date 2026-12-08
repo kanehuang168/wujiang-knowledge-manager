@@ -29,6 +29,7 @@ npx skills add kanehuang168/wujiang-knowledge-manager --skill wujiang-knowledge-
 
 ```sh
 python -B -X utf8 tests/test_diancang.py -q
+python -B -X utf8 tests/test_storage_roles.py -q
 ```
 
 公开包包含自写方法说明与合成样本，未发布课程截图、私有知识库和实际对话记录。
