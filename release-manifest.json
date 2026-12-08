@@ -11,10 +11,10 @@
     }
   ],
   "files": {
-    "skills/wujiang-knowledge-manager/CHANGELOG.md": "f3d6117ff9b63b73518eaca8b5a98dfc9b442ab906fd259eb9ee6a34f479471e",
-    "skills/wujiang-knowledge-manager/operational-dependency.json": "7cc5001bb5178f81a609e93763102e42fe370416afb1e65d4c07e7e0703612d9",
+    "skills/wujiang-knowledge-manager/CHANGELOG.md": "acd93ba6163f3a9c88b185dd81d69c12ea1270ec42cff68a1216b88961a7dc85",
+    "skills/wujiang-knowledge-manager/operational-dependency.json": "432759a30e391cde6e1efef149eab908d023dc9b04a07f090ac092fc7193dc30",
     "skills/wujiang-knowledge-manager/SKILL.md": "97d3532922689ef073b6180e87a9a87dfa3c47d6122cdd48abe456e0724c4b32",
-    "skills/wujiang-knowledge-manager/agents/openai.yaml": "7096ec10b3a535a40cdd7ba8fac61aaa5d20584f30f6433b9a971de60d3dfc0b",
+    "skills/wujiang-knowledge-manager/agents/openai.yaml": "64512cec7ba2afab523c28713226c6bdae488d6654505f80ec2d7a8d74b94b1f",
     "skills/wujiang-knowledge-manager/demo/知识卡片-客户问答.md": "b3215f6d1909b2df2acfd38c1c72b261f0d0ae9d4e8b09fbb4c422df8e38d3d9",
     "skills/wujiang-knowledge-manager/demo/知识卡片-缺来源.md": "98e0815aa7b2b7202478bc6f842a205fb94526219737236cb233870e3176d88b",
     "skills/wujiang-knowledge-manager/demo/索引.md": "8320990a955596f55d7e465ece3e73850b0e44526db3518c7508cd9fcff169aa",
@@ -26,7 +26,7 @@
     "skills/wujiang-knowledge-manager/references/core.md": "4f38c129955c8511519ab37e5839bcc26d92987e1556c1e0bdeb13e1919d6373",
     "skills/wujiang-knowledge-manager/references/curate-guided-190.md": "40fa3a3f642bd4af6219e5672429226e1c1ca967664bfee9a30ed2c5910b6f4b",
     "skills/wujiang-knowledge-manager/references/curate.md": "ded92e04b224137969d185adc239bae64672ac9a7e70c005ea6b2360328af8db",
-    "skills/wujiang-knowledge-manager/references/knowledge-150.md": "009369592e2f157b085cf6152613aa70531927fd7b6c81d4ced044f5d2323952",
+    "skills/wujiang-knowledge-manager/references/knowledge-150.md": "818e63a26789f4e7df8f1f59cc5a8865252ea561e995f6a2ff14ba0812452175",
     "skills/wujiang-knowledge-manager/references/knowledge-cycle-1130.md": "52c7ebcaaacf5551a64a15f1ebab75637712e34ae3e4432f9452183375f1eae7",
     "skills/wujiang-knowledge-manager/references/master-library.md": "6ff17cf2c4c1c04abf0193d87cc9ead8eb1f8d368f353f9e782af3aeb8b3cbb8",
     "skills/wujiang-knowledge-manager/references/media-card-validation.md": "f5afee4b66ed6fe452baafe78f0ea53ca7ea45831b82c934b675830ac9234ad6",
@@ -40,15 +40,15 @@
     "skills/wujiang-knowledge-manager/references/use-and-care.md": "cd5b5336a9e1841de231b65fd55a2e3cb5817e8e9a12e456099074d878c09b42",
     "skills/wujiang-knowledge-manager/references/validation.md": "11a1c076ecb74208951f225fde76c3f2253e520ffb39a970b7b3734f4198759f",
     "skills/wujiang-knowledge-manager/references/workbuddy.md": "4ec0692ac1a2609f836aaeab7d0ed7fcc44031c2110f4e50f6a50d5ab73bcdf1",
-    "skills/wujiang-knowledge-manager/scripts/audit.py": "407be33e7c0c0ed34f05655e201052c906844a5d6f656aeb47de7cadc551f3a8",
+    "skills/wujiang-knowledge-manager/scripts/audit.py": "6fc5c8a506b1673500bfe4463c9a5e6e61ce801cbdc6c2a3e3cdd83da9859a9a",
     "skills/wujiang-knowledge-manager/scripts/curate_tools.py": "6c9c6f08acf7c4a2904d532c1def68b16dd5d981b7c44160f6aa63e7c4a4171c",
-    "skills/wujiang-knowledge-manager/scripts/duplicate_media.py": "e38abcec432e03f39a6d5de395aac1dcf656fa0c6af37ba5cf9584a94ccf8f05",
+    "skills/wujiang-knowledge-manager/scripts/duplicate_media.py": "3943adebd9989e885c05344fdf54687242177d075785f3baf6c8a580ba6a5242",
     "skills/wujiang-knowledge-manager/scripts/knowledge150.py": "1a0235ef573fbdd10efed9650d13fa770dabf8c9313899df08aa046a5320125f",
     "skills/wujiang-knowledge-manager/scripts/knowledge_flow.py": "e31553a881d540c03c1565abbb5256b018dc288079b64c780afc9ff72324d613",
     "skills/wujiang-knowledge-manager/scripts/library.py": "a451e7139d85e963f5434bfc3a5f329c452063828fdf45f891a488d4fd18f698",
     "skills/wujiang-knowledge-manager/scripts/manager.py": "4c962de6cdb0ba42c6e38336133c961621e64870ce9a4a6d4a4e9eb1a9e36f6f",
-    "skills/wujiang-knowledge-manager/scripts/organize.py": "8533a2ba9ae9b06c8e92c41fdd07a6539608c423db1f7d83e5802dd768d7fd93",
-    "skills/wujiang-knowledge-manager/scripts/scan.py": "46a92873ae3f10a2f48d8c1bddc9d45185f02253fe123b6e794178889649e4f8",
+    "skills/wujiang-knowledge-manager/scripts/organize.py": "9fb8917e8bba109cb5939d05bbb1adf106dcf071bb189e3196096abd3f226ed0",
+    "skills/wujiang-knowledge-manager/scripts/scan.py": "dab78e8ce3c8e37256fa44df25c9c6fd5c054533031952b969cc2e4bca967bf6",
     "skills/wujiang-knowledge-manager/scripts/storage.py": "9e80b5c1cf37f1836c8cafc7f9f025851a5ff89ae14c73ca548a3de55b4e970d"
   },
   "verifiedPackageSha256": "b8be2f156062eb5bd7a5a6c6c1f121a64667bce41e188e52ed8cd98d84437889",
@@ -63,5 +63,6 @@
     "organize.py": "9fb8917e8bba109cb5939d05bbb1adf106dcf071bb189e3196096abd3f226ed0",
     "scan.py": "dab78e8ce3c8e37256fa44df25c9c6fd5c054533031952b969cc2e4bca967bf6",
     "storage.py": "9e80b5c1cf37f1836c8cafc7f9f025851a5ff89ae14c73ca548a3de55b4e970d"
-  }
+  },
+  "fileHashScope": "Git source blobs; verified ZIP bytes use verifiedPackageSha256"
 }
