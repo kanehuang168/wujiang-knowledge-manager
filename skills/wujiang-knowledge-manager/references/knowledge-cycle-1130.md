@@ -1,4 +1,4 @@
-# 知识编译、反馈与来源变更（1.13.2，兼容 1.13.0 接口）
+# 知识编译、反馈与来源变更（1.14.0，兼容 1.13 接口）
 
 ## 职责与处理阶段
 
@@ -18,8 +18,8 @@ python scripts/knowledge_flow.py impact "库绝对路径"
 {
   "task_id": "本轮已有任务标识",
   "stage": "compiled",
-  "sources": ["01-原始资料/政策.md"],
-  "pages": ["02-知识卡片/退货条件.md"],
+  "sources": ["业务资料/客户服务/政策.md"],
+  "pages": ["知识沉淀/客户服务/知识卡片/退货条件.md"],
   "semantic_review": "pending",
   "remaining": ["核对附件和例外条件"]
 }
@@ -71,7 +71,7 @@ python scripts/curate_tools.py search "库绝对路径" "关键词" --scope "授
 python scripts/curate_tools.py search "库绝对路径" "关键词" --scope "授权分区" --include-originals
 ```
 
-默认卡片无命中时补查原始资料、项目资料、项目与案例、raw、projects、outputs 目录内的 UTF-8 Markdown/文本，单文件上限 5 MiB。卡片命中不足以支持答案时显式追加原件检索。来源候选带 kind=original，不自动赋证据等级。未解析文件与读取错误分别在 unparsed_sources、warnings；无结果只表示指定范围未找到可读匹配，不能断言全库不存在。PDF/Word/图片须宿主实际解析。
+按问题选择 --intent knowledge/project/verify。knowledge 优先卡片和经验，无命中或 --include-originals 时补查授权业务资料；project/verify 直接查业务资料，不被同词卡片挡住。legacy 原目录仍可检索，但目录名称不再决定资料是否为原件。未分类返回 source_candidate，明确项目产出返回 project_output；original 需要对应当前哈希角色登记或文件角色声明，声明不等于语义真实性。旧 original 返回字段及新 document_role 的区别见[存储边界与资料角色](storage-and-roles-1140.md)。只覆盖授权范围 UTF-8 Markdown/TXT，单文件5MiB；未解析与读取错误分别列出。PDF/Word/图片由宿主实际解析，不用无结果断言全库不存在。
 
 Markdown 图片、普通链接与 wiki 嵌入检查本地路径，支持尖括号包含空格的路径；不承诺完整 Markdown 语法、远程链接可用性或附件内容质量，仍须打开核对。
 

@@ -87,7 +87,7 @@ def evaluate(inventory: dict, near_threshold: float = 0.85) -> dict:
         stems.setdefault(Path(name).stem.casefold(), []).append(name)
     for name, record in sorted(files.items()):
         text = record['text']
-        if any(re.sub(r'^\d+[\s_\-]*', '', part).casefold() in {'知识卡', '知识卡片', 'cards'} for part in Path(name).parts[:-1]) or Path(name).stem.startswith(('知识卡片-', '知识卡-')):
+        if any(re.sub(r'^\d+[\s_\-]*', '', part).casefold() in {'知识卡', '知识卡片', '经验规律', 'cards', 'experiences'} for part in Path(name).parts[:-1]) or Path(name).stem.startswith(('知识卡片-', '知识卡-', '经验规律-')):
             match = SOURCE.search(text)
             if not match or match.group(1).strip().strip('"\'') in {'', '待确认', '未知', 'null', 'None'}:
                 source_missing.append(name)

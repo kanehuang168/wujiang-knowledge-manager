@@ -4,6 +4,8 @@
 
 本地 Python 3.10+，在本技能目录运行。目标路径及范围来自用户授权；企业分区按维护责任归属，目录不是权限隔离。卡片目录与养护命令覆盖可读取的 UTF-8 Markdown 卡片；检索还支持按需补查指定范围原件的 Markdown/TXT；ima 和 Obsidian 的同步、权限及挂载须按宿主能力另行验证。
 
+下方无两区前缀的路径是 legacy 示例。分离布局的 --scope 必须使用实际相对路径（如 `知识沉淀/01-销售` 或 `业务资料/01-销售`），不会自动跨区扩大范围。index/audit 只处理知识卡，业务区不要求知识目录；按问题检索与角色解释见[存储边界](storage-and-roles-1140.md)。
+
 ```text
 python scripts/curate_tools.py index "总库绝对路径" --scope "01-销售"
 python scripts/curate_tools.py index "总库绝对路径" --scope "01-销售" --apply

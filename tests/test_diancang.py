@@ -31,7 +31,7 @@ class DiancangTests(unittest.TestCase):
         self.work = Path(tempfile.mkdtemp(prefix='case-', dir=BASE))
         self.root = self.work / 'library'
         k.init(NS(root=str(self.root), confirmed_root=str(self.root), type='personal',
-                  owner='合成维护人', common_owner=None, profile=None))
+                  owner='合成维护人', common_owner=None, profile=None, storage_layout='legacy'))
 
     def request(self, data, name='input.json'):
         p = self.work / name
@@ -90,7 +90,7 @@ class DiancangTests(unittest.TestCase):
         (folder/'source.md').write_text('# 原件\n\n原件独有QF278\n', encoding='utf-8')
         result=c.search(NS(root=str(self.root), scope='', query='原件独有QF278'))
         self.assertTrue(result['matches'])
-        self.assertEqual(result['matches'][0]['kind'], 'original')
+        self.assertEqual(result['matches'][0]['kind'], 'source_candidate')
         self.assertEqual(result['source_fallback'], True)
 
     def test_original_search_scope_is_respected(self):
@@ -189,7 +189,7 @@ class DiancangTests(unittest.TestCase):
         (folder/'未解析.pdf').write_bytes(b'fake pdf')
         (folder/'无法解码.txt').write_bytes(b'\xff\xfe\x80')
         result=c.search(NS(root=str(self.root),scope='',query='共享词',include_originals=True))
-        self.assertEqual({m['kind'] for m in result['matches']},{'card','original'})
+        self.assertEqual({m['kind'] for m in result['matches']},{'card','source_candidate'})
         self.assertTrue(result['unparsed_sources']);self.assertTrue(result['warnings'])
 
     def test_transitive_impact_and_receipt_recovery_rules(self):

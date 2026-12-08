@@ -12,10 +12,11 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 import knowledge150 as k
+import storage
 
 MARK = '<!-- 无疆智库自动目录 v1 -->'
-CARD_DIRS = {'02-知识卡片', '03-经验规律', '知识卡片', '知识卡', 'cards'}
-SOURCE_DIRS = {'原始资料', '项目资料', '项目与案例', 'raw', 'projects', 'outputs'}
+CARD_DIRS = {'02-知识卡片', '03-经验规律', '知识卡片', '经验规律', '知识卡', 'cards', 'experiences'}
+SOURCE_DIRS = {'原始资料', '项目资料', '项目与案例', 'raw', 'projects', 'outputs', '业务资料'}
 SKIP_DIRS = {'99-历史归档', '98-维护与验证', '90-收件与待核实', '00-收件箱', '.obsidian', 'node_modules'}
 
 
@@ -27,20 +28,26 @@ def scoped(root, name):
 
 def cards(root, scope):
     result = []
+    _, meta = k.info(root)
+    cfg = storage.config(root, meta)
+    knowledge = storage.area(root, meta, 'knowledge')
+    inbox = storage.area(root, meta, 'inbox') if cfg['layout'] == 'separated' else None
     for base, dirs, files in os.walk(scope, followlinks=False):
         p = Path(base)
         dirs[:] = [d for d in dirs if not (p / d).is_symlink() and d not in ('99-历史归档', '98-维护与验证', '90-收件与待核实', '00-收件箱', '.obsidian')]
         if p.name not in CARD_DIRS: continue
+        if cfg['layout'] == 'separated' and (not p.is_relative_to(knowledge) or p.is_relative_to(inbox)): continue
         for name in sorted(files):
             f = p / name
             if f.suffix.lower() == '.md' and not f.is_symlink() and f.stat().st_size <= 5 * 1024 * 1024:
                 try: text = f.read_text(encoding='utf-8')
                 except UnicodeError: continue
                 fields = dict(re.findall(r'(?m)^([^\n:：]{1,20})[：:]\s*(.+)$', text))
+                if fields.get('沉淀身份') == 'candidate' or fields.get('知识角色') in ('经验候选', '任务产出', 'candidate', 'project_output'): continue
                 changes = re.findall(r'(?m)^- 当前验证状态:\s*([^；\n]+)', text)
                 if changes: fields['验证状态'] = changes[-1]
                 title = next((x[2:].strip() for x in text.splitlines() if x.startswith('# ')), f.stem)
-                result.append({'path': f.relative_to(root).as_posix(), 'title': title, 'summary': fields.get('一句话结论', fields.get('摘要', '待确认')), 'keywords': fields.get('关键词', '待确认'), 'state': fields.get('验证状态', '待确认'), 'source': fields.get('来源', '待确认'), 'text': text})
+                result.append({'path': f.relative_to(root).as_posix(), 'title': title, 'summary': fields.get('一句话结论', fields.get('摘要', '待确认')), 'keywords': fields.get('关键词', '待确认'), 'state': fields.get('验证状态', '待确认'), 'source': fields.get('来源', '待确认'), 'publication_status': fields.get('沉淀身份', 'unclassified'), 'text': text})
     return sorted(result, key=lambda x: x['path'])
 
 
@@ -55,7 +62,11 @@ def index_text(root, scope):
 
 
 def index(args):
-    root, _ = k.info(args.root); scope = scoped(root, args.scope)
+    root, meta = k.info(args.root); scope = scoped(root, args.scope)
+    cfg = storage.config(root, meta)
+    if cfg['layout'] == 'separated' and scope.is_relative_to(storage.area(root, meta, 'business')):
+        return {'scope':str(scope),'cards':0,'changed':False,'written':False,
+                'note':'业务区不生成知识卡片目录；请在已授权的知识区刷新索引，已有文件未改。'}
     target = scope / '知识卡片目录.md'
     if target.is_symlink(): raise ValueError('目录文件是符号链接')
     new, count = index_text(root, scope)
@@ -73,7 +84,12 @@ def index(args):
 
 
 def search(args):
-    root, _ = k.info(args.root); scope = scoped(root, args.scope)
+    root, meta = k.info(args.root); scope = scoped(root, args.scope)
+    cfg = storage.config(root, meta)
+    business = storage.area(root, meta, 'business')
+    inbox = storage.area(root, meta, 'inbox') if cfg['layout'] == 'separated' else None
+    intent = getattr(args, 'intent', 'knowledge')
+    if intent not in ('knowledge', 'project', 'verify'): raise ValueError('无效检索意图')
     query = args.query.strip()
     if not query: raise ValueError('查询词为空')
     entries = cards(root, scope); q = query.casefold()
@@ -82,16 +98,21 @@ def search(args):
     first = [c for c in entries if q in (c['title']+' '+c['summary']+' '+c['keywords']).casefold()]
     full = [c for c in entries if q in c['text'].casefold()]
     matches = {c['path']: c for c in first + full}
-    results = [dict({key: c[key] for key in ('path','title','summary','state','source')}, kind='card') for c in matches.values()]
-    fallback = not results or getattr(args, 'include_originals', False)
+    results = [dict({key: c[key] for key in ('path','title','summary','state','source','publication_status')}, kind='card') for c in matches.values()] if intent == 'knowledge' else []
+    fallback = intent != 'knowledge' or not results or getattr(args, 'include_originals', False)
     warnings, unparsed = [], []
     if fallback:
+        registered = storage.roles(root)
         def onerror(error): warnings.append({'path': str(error.filename or scope), 'reason': type(error).__name__})
         for base, dirs, files in os.walk(scope, followlinks=False, onerror=onerror):
             parent = Path(base)
             dirs[:] = [d for d in sorted(dirs) if not d.startswith('.') and d not in SKIP_DIRS and not (parent/d).is_symlink()]
+            if inbox and parent.is_relative_to(inbox):
+                dirs[:] = []; continue
             labels = {re.sub(r'^\d+[\s_-]*', '', part).casefold() for part in parent.relative_to(root).parts}
-            if not labels.intersection(SOURCE_DIRS): continue
+            if cfg['layout'] == 'separated':
+                if not parent.is_relative_to(business): continue
+            elif not labels.intersection(SOURCE_DIRS): continue
             for name in sorted(files):
                 path = parent/name
                 if name.startswith('.') or path.is_symlink(): continue
@@ -107,18 +128,35 @@ def search(args):
                     warnings.append({'path':relative,'reason':type(exc).__name__}); continue
                 position = text.casefold().find(q)
                 if position >= 0:
+                    metadata = registered.get(relative)
+                    role, origin, role_basis = 'unclassified', 'unknown', 'unclassified'
+                    if metadata:
+                        if k.library.digest(path) == metadata.get('sha256'):
+                            role, origin, role_basis = metadata['document_role'], metadata.get('content_origin', 'unknown'), 'registered_snapshot'
+                        else: warnings.append({'path': relative, 'reason': '资料已变化，旧角色登记仅适用于历史版本；须重读核对'})
+                    fields = dict(re.findall(r'(?m)^([^\n:：]{1,20})[：:][ \t]*(.+)$', text))
+                    if not metadata and fields.get('资料角色') in storage.ROLES:
+                        role, origin, role_basis = fields['资料角色'], fields.get('内容来源性质', 'unknown'), 'document_declaration'
+                    if role == 'original' and origin == 'model':
+                        role = 'project_output'
+                        warnings.append({'path': relative, 'reason': '模型产出不能作为原始材料'})
+                    kind = 'original' if role == 'original' else 'project_output' if role == 'project_output' else 'work_document' if role == 'work_document' else 'source_candidate'
                     results.append({'path':relative,'title':path.stem,'summary':text[max(0,position-80):position+len(query)+160],
-                                    'state':'原件，未作证据等级判断','source':relative,'kind':'original',
+                                    'state':'资料候选，未作证据等级判断','source':relative,'kind':kind,
+                                    'document_role':role,'content_origin':origin,'role_basis':role_basis,
                                     'line':text[:position].count('\n')+1})
     return {'scope': str(scope), 'query': query, 'index_current': current,
-            'method':'知识卡优先；必要时补查原始资料及项目材料的Markdown/TXT正文',
+            'intent':intent,'method':'按问题查知识或业务资料；角色与证据等级分开，未分类资料不冒充原件',
             'matches':results,'source_fallback':fallback,'warnings':warnings,'unparsed_sources':unparsed,
             'status':'matches_found' if results else 'no_readable_match',
             'limitations':'关键词未命中不证明资料不存在；未解析格式、权限、语义相关性和引用支持程度须由宿主核验。'}
 
 
 def audit(args):
-    root, _ = k.info(args.root); scope = scoped(root, args.scope)
+    root, meta = k.info(args.root); scope = scoped(root, args.scope)
+    if storage.config(root, meta)['layout'] == 'separated' and scope.is_relative_to(storage.area(root, meta, 'business')):
+        return {'scope':str(scope),'cards':0,'issues':[],'written':False,
+                'limitations':'本操作只体检知识卡；业务区不要求知识索引，业务文件体检须另按授权检查。'}
     entries = cards(root, scope); issues = []
     expected, _ = index_text(root, scope); idx = scope / '知识卡片目录.md'
     if not idx.is_file() or idx.is_symlink() or idx.read_text(encoding='utf-8') != expected:
@@ -190,7 +228,7 @@ def main():
     for name in ('index','audit'):
         q=sub.add_parser(name); q.add_argument('root'); q.add_argument('--scope',default='')
         if name=='index': q.add_argument('--apply',action='store_true')
-    q=sub.add_parser('search'); q.add_argument('root'); q.add_argument('query'); q.add_argument('--scope',default=''); q.add_argument('--include-originals',action='store_true',help='卡片已有命中但依据不足或需核对时，仍补查原件')
+    q=sub.add_parser('search'); q.add_argument('root'); q.add_argument('query'); q.add_argument('--scope',default=''); q.add_argument('--intent',choices=('knowledge','project','verify'),default='knowledge'); q.add_argument('--include-originals',action='store_true',help='兼容旧接口：卡片依据不足时仍补查业务资料，不保证命中项为原件')
     q=sub.add_parser('archive'); q.add_argument('root'); q.add_argument('file'); q.add_argument('--apply',action='store_true')
     q=sub.add_parser('restore'); q.add_argument('root'); q.add_argument('receipt'); q.add_argument('--apply',action='store_true')
     q=sub.add_parser('supersede'); q.add_argument('root'); q.add_argument('old'); q.add_argument('new'); q.add_argument('--reason',required=True); q.add_argument('--evidence',required=True); q.add_argument('--date'); q.add_argument('--apply',action='store_true')
